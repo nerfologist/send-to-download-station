@@ -55,7 +55,7 @@
       if (!chrome.runtime?.id) return;
       if (!intercept || !isUserClick(e)) return;
       const a = e.composedPath().find((n) => n instanceof HTMLAnchorElement && n.href);
-      if (!a || !isTorrentLink(a.href)) return;
+      if (!a || !isDownloadLink(a.href)) return;
 
       e.preventDefault();
       e.stopImmediatePropagation();

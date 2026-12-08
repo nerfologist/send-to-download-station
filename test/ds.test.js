@@ -20,6 +20,7 @@ import {
 
 const SETTINGS = { nasUrl: 'https://nas:5001', username: 'dl', password: 'pw', destination: '' };
 const MAGNET = 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=x';
+const ED2K = 'ed2k://|file|x.iso|1024|0123456789ABCDEF0123456789ABCDEF|/';
 
 const ok = (data) => new Response(JSON.stringify({ success: true, data }));
 const fail = (code) => new Response(JSON.stringify({ success: false, error: { code } }));
@@ -113,6 +114,18 @@ describe('login', () => {
     await login({ ...SETTINGS, deviceId: 'dev' });
     expect(sentParams()).toMatchObject({ device_id: 'dev' });
     expect(sentParams()).not.toHaveProperty('otp_code');
+  });
+
+  it('names the trusted device "Brave" by default', async () => {
+    fetchMock.mockResolvedValue(ok({ sid: 's1', did: 'dev' }));
+    await login(SETTINGS, '123456');
+    expect(sentParams()).toMatchObject({ device_name: 'Brave - Send to Download Station' });
+  });
+
+  it('names the trusted device after the browser it is given', async () => {
+    fetchMock.mockResolvedValue(ok({ sid: 's1', did: 'dev' }));
+    await login({ ...SETTINGS, deviceName: 'Firefox - Send to Download Station' }, '123456');
+    expect(sentParams()).toMatchObject({ device_name: 'Firefox - Send to Download Station' });
   });
 
   it('flags 2FA errors so the settings page can prompt for a code', async () => {
@@ -334,6 +347,11 @@ describe('resolve', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('passes eMule links through without fetching', async () => {
+    await expect(resolve(ED2K)).resolves.toEqual({ uri: ED2K });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('returns the contents of a .torrent file', async () => {
     fetchMock.mockResolvedValue(
       new Response('d8:announce0:e', {
@@ -435,5 +453,12 @@ describe('send', () => {
     expect(message).toMatch(/^magnet link to Download Station \(.*add task \d+\.\d s\)$/);
     expect(state.sid).toBe('s1');
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('adds eMule links as a URI task', async () => {
+    fetchMock.mockResolvedValueOnce(ok({ sid: 's1' })).mockResolvedValueOnce(ok({}));
+    const { message } = await send({ sid: null }, SETTINGS, ED2K, new Map());
+    expect(message).toMatch(/^eMule link to Download Station /);
+    expect(fetchMock.mock.calls[1][1].body.get('uri')).toBe(ED2K);
   });
 });

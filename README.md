@@ -1,6 +1,6 @@
 # Send to Download Station
 
-A browser extension for Brave / Chrome that sends magnet and `.torrent` links straight to
+A browser extension for Brave / Chrome / Firefox that sends magnet, `.torrent` and eMule (`ed2k://`) links straight to
 [Synology Download Station](https://www.synology.com/dsm/packages/DownloadStation), so you
 don't have to copy and paste them into DSM.
 
@@ -8,8 +8,8 @@ don't have to copy and paste them into DSM.
 
 ## What it does
 
-- **Left-click** a `magnet:` link, a `.torrent` link, or a [Jackett](https://github.com/Jackett/Jackett)
-  download link: it is added to Download Station instead of being opened. A toast in the
+- **Left-click** a `magnet:` link, a `.torrent` link, an eMule `ed2k://` link, or a
+  [Jackett](https://github.com/Jackett/Jackett) download link: it is added to Download Station instead of being opened. A toast in the
   bottom-right corner shows the result.
 - **Alt-click** a link to get the browser's normal behaviour.
 - **Right-click** any link and choose **Send link to Download Station**.
@@ -26,6 +26,18 @@ The extension is not in the Chrome Web Store; load it unpacked:
    and unzip it, or clone this repository.
 2. Open `brave://extensions` (or `chrome://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
+
+### Firefox
+
+Firefox 140 or later. The extension is not on addons.mozilla.org, and Firefox only keeps
+unsigned extensions until it restarts:
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and select `manifest.json` in the repository folder.
+
+To keep it installed, sign it as an unlisted add-on with `web-ext sign` (free AMO account)
+and install the resulting `.xpi`. If the settings page says the extension has no access to
+websites, click **Allow access to all sites**.
 
 ## Set up
 
@@ -44,7 +56,8 @@ Use a dedicated, restricted DSM account rather than your own: see
 [A dedicated DSM user](#a-dedicated-dsm-user).
 
 If the account uses 2-factor authentication, you are asked for a code once. The browser is
-then registered in DSM as a trusted device named "Brave - Send to Download Station".
+then registered in DSM as a trusted device named "Brave - Send to Download Station" (in Firefox: "Firefox - Send to
+Download Station").
 
 ![Two-factor prompt](screenshots/two-factor.png)
 
@@ -85,6 +98,8 @@ as owner, so you can keep managing them from your own account.
   that address, so it may never find a source.
 - The first request after the NAS has been idle can take a few seconds while DSM wakes up.
 - Requires DSM 7 with the Download Station package installed.
+- eMule links need eMule turned on in **Download Station > Settings > eMule** (it is off by
+  default), and a default eMule location for the extension's user.
 
 ## Development
 

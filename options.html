@@ -40,6 +40,8 @@
       #status { margin: 14px 0 0; min-height: 1.5em; color: var(--muted); }
       #status.ok { color: var(--accent); }
       #status.err { color: var(--danger); }
+      #access { color: var(--danger); margin: 0 0 20px; }
+      #access button { margin-top: 8px; }
       dialog { border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 340px; max-width: calc(100vw - 32px); }
       dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
       dialog h2 { font-size: 17px; margin: 0 0 8px; }
@@ -54,6 +56,10 @@
       <img src="icons/icon128.png" alt="" />
       <h1>Send to Download Station</h1>
     </header>
+    <p id="access" hidden>
+      The extension has no access to websites, so it cannot see link clicks or reach your NAS.
+      <button type="button" id="grantAccess">Allow access to all sites</button>
+    </p>
     <form id="form">
       <div class="field">
         <label for="nasUrl">DSM address</label>
@@ -76,7 +82,7 @@
       </div>
       <label class="check">
         <input type="checkbox" id="intercept" />
-        Intercept clicks on magnet / .torrent / Jackett links (Alt-click bypasses)
+        Intercept clicks on magnet / .torrent / Jackett / eMule links (Alt-click bypasses)
       </label>
       <div class="actions">
         <button type="submit" class="primary">Save &amp; test</button>

@@ -3,19 +3,21 @@ import { describe, expect, it } from 'vitest';
 
 // lib/links.js is a classic content script, not a module: evaluate it and pick the function.
 const src = readFileSync(new URL('../lib/links.js', import.meta.url), 'utf8');
-const { isTorrentLink, isUserClick } = new Function(
-  `${src}\nreturn { isTorrentLink, isUserClick };`
+const { isDownloadLink, isUserClick } = new Function(
+  `${src}\nreturn { isDownloadLink, isUserClick };`
 )();
 
-describe('isTorrentLink', () => {
+describe('isDownloadLink', () => {
   it.each([
     'magnet:?xt=urn:btih:abc',
     'MAGNET:?xt=urn:btih:abc',
+    'ed2k://|file|ubuntu.iso|123|0123456789ABCDEF0123456789ABCDEF|/',
+    'ED2K://|file|ubuntu.iso|123|0123456789ABCDEF0123456789ABCDEF|/',
     'https://example.org/files/ubuntu.iso.torrent',
     'http://example.org/a.TORRENT',
     'http://nas:9117/dl/internetarchive/?jackett_apikey=k&path=p&file=f',
   ])('intercepts %s', (href) => {
-    expect(isTorrentLink(href)).toBe(true);
+    expect(isDownloadLink(href)).toBe(true);
   });
 
   it.each([
@@ -26,7 +28,7 @@ describe('isTorrentLink', () => {
     'javascript:void(0)',
     'not a url',
   ])('leaves %s alone', (href) => {
-    expect(isTorrentLink(href)).toBe(false);
+    expect(isDownloadLink(href)).toBe(false);
   });
 });
 

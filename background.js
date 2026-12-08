@@ -13,16 +13,28 @@ const DEFAULTS = {
 // only, not readable by content scripts) so it survives the worker going to sleep.
 const state = storedState(chrome.storage.session);
 
+// The name DSM shows for this browser in its list of trusted 2FA devices.
+const BROWSER = /Firefox\//.test(navigator.userAgent) ? 'Firefox' : 'Brave';
+const DEVICE_NAME = `${BROWSER} - Send to Download Station`;
+
 async function getSettings() {
-  return normalizeSettings(await chrome.storage.local.get(DEFAULTS));
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULTS));
+  return { ...settings, deviceName: DEVICE_NAME };
 }
 
 // Redirects seen on requests made by this extension. Lets us recover the magnet
 // link when a Jackett /dl/ URL redirects to magnet: (fetch can't follow that).
 const redirects = new Map();
+// chrome-extension://<id> in Chrome, moz-extension://<uuid> in Firefox.
+const EXTENSION_ORIGIN = chrome.runtime.getURL('').replace(/\/$/, '');
+// Chrome names who made a request in initiator (an origin), Firefox in originUrl (a URL).
+function fromExtension(d) {
+  const source = d.initiator ?? d.originUrl ?? '';
+  return source === EXTENSION_ORIGIN || source.startsWith(`${EXTENSION_ORIGIN}/`);
+}
 chrome.webRequest.onBeforeRedirect.addListener(
   (d) => {
-    if (d.tabId === -1 && d.initiator === `chrome-extension://${chrome.runtime.id}`) {
+    if (d.tabId === -1 && fromExtension(d)) {
       recordRedirect(redirects, d.url, d.redirectUrl);
     }
   },

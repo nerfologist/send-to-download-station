@@ -14,6 +14,17 @@ chrome.storage.local.get(DEFAULTS).then((s) => {
   $('intercept').checked = s.intercept;
 });
 
+// The user can withdraw the access to all sites (Firefox: the add-on's Permissions tab;
+// Chrome: "Site access"). Without it no click is intercepted and the NAS is unreachable.
+const ALL_SITES = { origins: ['<all_urls>'] };
+async function checkAccess() {
+  $('access').hidden = await chrome.permissions.contains(ALL_SITES);
+}
+checkAccess();
+chrome.permissions.onAdded.addListener(checkAccess);
+chrome.permissions.onRemoved.addListener(checkAccess);
+$('grantAccess').addEventListener('click', () => chrome.permissions.request(ALL_SITES));
+
 let lastSeconds = '';
 
 function showResult(res) {

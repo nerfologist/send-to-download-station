@@ -2,10 +2,14 @@
   "manifest_version": 3,
   "name": "Send to Download Station",
   "version": "1.0.1",
-  "description": "Sends magnet and .torrent links (including Jackett download links) straight to Synology Download Station.",
+  "description": "Sends magnet, .torrent (including Jackett download links) and eMule links straight to Synology Download Station.",
   "permissions": ["storage", "contextMenus", "webRequest", "scripting"],
   "host_permissions": ["<all_urls>"],
-  "background": { "service_worker": "background.js", "type": "module" },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
@@ -21,5 +25,12 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "action": { "default_title": "Send to Download Station — settings" }
+  "action": { "default_title": "Send to Download Station — settings" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "send-to-download-station@nerfologist.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
 }
