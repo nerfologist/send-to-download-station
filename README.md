@@ -137,20 +137,7 @@ load the extension from a copy without `node_modules`.
 To try a change in Firefox, open `about:debugging#/runtime/this-firefox`, click **Load
 Temporary Add-on…** and select `manifest.json`. Firefox drops it when it restarts.
 
-### Releasing for Firefox
-
-Firefox installs only extensions signed by Mozilla. Sign each release as an unlisted
-add-on (free AMO account) and attach the `.xpi` to the GitHub release:
-
-1. Once: create API credentials at <https://addons.mozilla.org/developers/addon/api/key/>
-   and save them in the Keychain with
-   `security add-generic-password -U -a "$USER" -s amo-jwt-issuer -w` (paste the JWT issuer
-   at the prompt), then the same with `-s amo-jwt-secret` for the JWT secret.
-2. Bump `version` in `manifest.json`: Mozilla signs each version once.
-3. Run `npm run sign`. It takes a few minutes and saves the signed `.xpi` in
-   `web-ext-artifacts/`. If it stops waiting, the review goes on: download the signed file
-   from the version's page in the [Developer Hub](https://addons.mozilla.org/developers/addons).
-4. Attach it to the release as `send-to-download-station-vX.Y.Z.xpi`.
+To publish a new version, see [RELEASING.md](RELEASING.md).
 
 ## Licence
 
