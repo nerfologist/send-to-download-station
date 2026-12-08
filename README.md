@@ -35,8 +35,19 @@ unsigned extensions until it restarts:
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and select `manifest.json` in the repository folder.
 
-To keep it installed, sign it as an unlisted add-on with `web-ext sign` (free AMO account)
-and install the resulting `.xpi`. If the settings page says the extension has no access to
+To keep it installed, sign it as an unlisted add-on (free AMO account):
+
+1. Create API credentials at <https://addons.mozilla.org/developers/addon/api/key/> and
+   save them in the Keychain:
+   `security add-generic-password -U -a "$USER" -s amo-jwt-issuer -w` (paste the JWT
+   issuer at the prompt), then the same with `-s amo-jwt-secret` for the JWT secret.
+2. Run `npm run sign`. It takes a few minutes and saves the signed `.xpi` in
+   `web-ext-artifacts/`. Each version can be signed once, so bump `version` in
+   `manifest.json` before signing a new one.
+3. In `about:addons`, click the gear icon, choose **Install Add-on From File…** and pick
+   the `.xpi`.
+
+If the settings page says the extension has no access to
 websites, click **Allow access to all sites**.
 
 ## Set up

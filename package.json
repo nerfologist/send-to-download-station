@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "sign": "sh scripts/sign.sh"
   },
   "devDependencies": {
     "vitest": "^5.1.2"
