@@ -20,6 +20,8 @@ don't have to copy and paste them into DSM.
 
 ## Install
 
+### Brave / Chrome
+
 The extension is not in the Chrome Web Store; load it unpacked:
 
 1. Download the zip from the [latest release](https://github.com/nerfologist/send-to-download-station/releases/latest)
@@ -29,26 +31,16 @@ The extension is not in the Chrome Web Store; load it unpacked:
 
 ### Firefox
 
-Firefox 140 or later. The extension is not on addons.mozilla.org, and Firefox only keeps
-unsigned extensions until it restarts:
+Firefox 140 or later. The extension is signed by Mozilla but not listed on
+addons.mozilla.org, so install it from the release:
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select `manifest.json` in the repository folder.
-
-To keep it installed, sign it as an unlisted add-on (free AMO account):
-
-1. Create API credentials at <https://addons.mozilla.org/developers/addon/api/key/> and
-   save them in the Keychain:
-   `security add-generic-password -U -a "$USER" -s amo-jwt-issuer -w` (paste the JWT
-   issuer at the prompt), then the same with `-s amo-jwt-secret` for the JWT secret.
-2. Run `npm run sign`. It takes a few minutes and saves the signed `.xpi` in
-   `web-ext-artifacts/`. Each version can be signed once, so bump `version` in
-   `manifest.json` before signing a new one.
-3. In `about:addons`, click the gear icon, choose **Install Add-on From File…** and pick
+1. Download the `.xpi` from the [latest release](https://github.com/nerfologist/send-to-download-station/releases/latest).
+2. Open `about:addons`, click the gear icon, choose **Install Add-on From File…** and pick
    the `.xpi`.
 
-If the settings page says the extension has no access to
-websites, click **Allow access to all sites**.
+Firefox does not update it on its own: install the `.xpi` of a new release the same way.
+Your settings are kept. If the settings page says the extension has no access to websites,
+click **Allow access to all sites**.
 
 ## Set up
 
@@ -141,6 +133,24 @@ private certificate, `NODE_EXTRA_CA_CERTS=/path/to/rootCA.pem`.
 `node_modules` sits inside the extension folder. Browsers refuse to load an unpacked
 extension containing files whose names start with `_`, so if a future dependency adds one,
 load the extension from a copy without `node_modules`.
+
+To try a change in Firefox, open `about:debugging#/runtime/this-firefox`, click **Load
+Temporary Add-on…** and select `manifest.json`. Firefox drops it when it restarts.
+
+### Releasing for Firefox
+
+Firefox installs only extensions signed by Mozilla. Sign each release as an unlisted
+add-on (free AMO account) and attach the `.xpi` to the GitHub release:
+
+1. Once: create API credentials at <https://addons.mozilla.org/developers/addon/api/key/>
+   and save them in the Keychain with
+   `security add-generic-password -U -a "$USER" -s amo-jwt-issuer -w` (paste the JWT issuer
+   at the prompt), then the same with `-s amo-jwt-secret` for the JWT secret.
+2. Bump `version` in `manifest.json`: Mozilla signs each version once.
+3. Run `npm run sign`. It takes a few minutes and saves the signed `.xpi` in
+   `web-ext-artifacts/`. If it stops waiting, the review goes on: download the signed file
+   from the version's page in the [Developer Hub](https://addons.mozilla.org/developers/addons).
+4. Attach it to the release as `send-to-download-station-vX.Y.Z.xpi`.
 
 ## Licence
 
